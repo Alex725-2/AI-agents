@@ -16,3 +16,13 @@
 | Security Engineer | Анализ угроз, прав доступа и мер защиты | По умолчанию работает только на чтение. Изменение защитных настроек требует разрешения |
 | DevOps Engineer | Сборка, CI/CD, окружения и план отката | Публикация, развёртывание и изменение инфраструктуры требуют разрешения |
 | Technical Writer | Инструкции, примеры и описание интерфейсов | Изменяет назначенную документацию. Сверяет поведение с реализацией, отмечает планы отдельно |
+
+## Статус практических испытаний
+
+| Роли | Участие |
+|---|---|
+| Team Lead, Solution Architect, Frontend Developer, QA Engineer, Code Reviewer, DevOps Engineer, Technical Writer | Испытания №1, №2 и №3 |
+| Business Analyst, Backend Developer, Database Engineer, Security Engineer | Испытания №1 и №2 |
+| AI/ML Engineer | Испытание №1 на проектном задании |
+
+В [испытании №2](testing/functional-test-02.md) команда разработала TaskFlow с нуля. В [испытании №3](testing/functional-test-03.md) для развития и публикации TaskFlow использовался сокращённый состав.
