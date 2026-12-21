@@ -114,10 +114,11 @@ def source_files(original):
         "Проектные инструкции читай в текущем репозитории. "
         "Соблюдай границы поручения и не запускай вложенных агентов.\n\n"
     ).encode("utf-8")
-    initial_roles = set("""
+    required_roles = set("""
         ai_ml_engineer backend_developer business_analyst code_reviewer
         database_engineer devops_engineer frontend_developer qa_engineer
         security_engineer solution_architect technical_writer
+        network-diagnostics windows-engineer linux-engineer
     """.split())
     roles = set()
     for path in sorted(directory.glob("*.toml")):
@@ -133,8 +134,8 @@ def source_files(original):
         start = opener.end()
         result[name] = data[:start] + agent_context + data[start:]
         agent_name(result[name], path.name)
-    if initial_roles - roles:
-        raise ValueError("Missing source agents: " + ", ".join(sorted(initial_roles - roles)))
+    if required_roles - roles:
+        raise ValueError("Missing source agents: " + ", ".join(sorted(required_roles - roles)))
     return result
 
 

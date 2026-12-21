@@ -12,6 +12,8 @@ from unittest.mock import patch
 
 import agents_installer as installer
 
+INFRASTRUCTURE_ROLES = ("network-diagnostics", "windows-engineer", "linux-engineer")
+
 
 def snapshot(root):
     return {path.relative_to(root).as_posix(): path.read_bytes() if path.is_file() else None
@@ -60,11 +62,11 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("--dry-run", self.cli("--help"))
         self.cli("status", "--dry-run", expected=2)
         self.assertIn("not installed", self.cli("status"))
-        self.assertIn("Agent files in plan: 11", self.cli("install", "--dry-run"))
+        self.assertIn("Agent files in plan: 14", self.cli("install", "--dry-run"))
         self.assertEqual(snapshot(self.root), initial)
         self.cli("install")
         installed = snapshot(self.root)
-        self.assertIn("installed (11 agents", self.cli("status"))
+        self.assertIn("installed (14 agents", self.cli("status"))
         self.assertIn("PASS", self.cli("test"))
         self.assertEqual(snapshot(self.root), installed)
 
@@ -102,7 +104,7 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(self.root.exists())
         self.invoke("install")
         state = snapshot(self.root)
-        self.assertEqual(len(list((self.root / "agents").glob("*.toml"))), 11)
+        self.assertEqual(len(list((self.root / "agents").glob("*.toml"))), 14)
         for operation, preview in (("install", False), ("test", False),
                                    ("update", True), ("uninstall", True)):
             self.invoke(operation, preview)
@@ -115,7 +117,7 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(self.root.exists())
         self.assert_script("Install")
         state = snapshot(self.root)
-        self.assertEqual(len(list((self.root / "agents").glob("*.toml"))), 11)
+        self.assertEqual(len(list((self.root / "agents").glob("*.toml"))), 14)
         self.assert_script("Install")
         self.assert_script("Test")
         self.assert_script("Update", "-WhatIf")
@@ -144,6 +146,33 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue((self.root / "agents/new_role.toml").is_file())
         self.assertEqual((self.root / "ai-agents/rules/general.md").read_bytes(), b"# Updated\n")
         self.invoke("uninstall")
+        self.assertEqual(snapshot(self.root), initial)
+
+    def test_update_expands_existing_team_without_replacing_agents(self):
+        desired = installer.source_files(None)
+        added = {f"agents/{role}.toml" for role in INFRASTRUCTURE_ROLES}
+        legacy = {name: data for name, data in desired.items() if name not in added}
+        self.root.mkdir()
+        (self.root / "config.toml").write_bytes(b"[agents]\nenabled = true\n")
+        (self.root / "agents").mkdir()
+        (self.root / "agents/custom.toml").write_bytes(
+            b'name = "custom"\ndescription = "user"\ndeveloper_instructions = "user"\n'
+        )
+        initial = snapshot(self.root)
+        with patch.object(installer, "source_files", return_value=legacy):
+            self.invoke("install")
+        old = snapshot(self.root)
+        self.assertIn("Agent files in plan: 3", self.cli("update", "--dry-run"))
+        self.assertEqual(snapshot(self.root), old)
+        self.cli("update")
+        self.cli("test")
+        current = snapshot(self.root)
+        names = {path for path in current if path.startswith("agents/")}
+        self.assertEqual(names - set(old), added)
+        for path in names & set(old):
+            self.assertEqual(current[path], old[path])
+        self.assertEqual(current["config.toml"], initial["config.toml"])
+        self.cli("uninstall")
         self.assertEqual(snapshot(self.root), initial)
 
     def test_modified_file_blocks_update_test_and_uninstall(self):

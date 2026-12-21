@@ -24,7 +24,7 @@
 
 ## Команда
 
-Утверждены 12 ролей. Координацией занимается Team Lead. Требования и архитектуру прорабатывают Business Analyst и Solution Architect. За реализацию отвечают Backend Developer, Frontend Developer, Database Engineer и AI/ML Engineer. Проверки, эксплуатацию и документацию обеспечивают QA Engineer, Code Reviewer, Security Engineer, DevOps Engineer и Technical Writer. [Границы полномочий](docs/roles.md) определены для каждой роли.
+Команда включает 15 ролей. Координацией занимается Team Lead. Требования и архитектуру прорабатывают Business Analyst и Solution Architect. За реализацию отвечают Backend Developer, Frontend Developer, Database Engineer и AI/ML Engineer. Проверки, эксплуатацию и документацию обеспечивают QA Engineer, Code Reviewer, Security Engineer, DevOps Engineer и Technical Writer. Инфраструктурную диагностику ведут Network Diagnostics, Windows Engineer и Linux Engineer. Team Lead подбирает минимальный состав под задачу. [Полномочия и статусы испытаний](docs/roles.md) определены для каждой роли.
 
 ## Структура репозитория
 
