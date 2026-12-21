@@ -1,0 +1,31 @@
+﻿# Runtime
+logs/*
+!logs/.gitkeep
+
+# Local tasks
+tasks/*
+!tasks/.gitkeep
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+auth.json
+
+# Local configuration
+*.local.toml
+*.local.json
+*.local.yaml
+*.local.yml
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak
+__pycache__/
